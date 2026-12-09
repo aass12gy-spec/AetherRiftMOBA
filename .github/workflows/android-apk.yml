@@ -10,6 +10,7 @@ jobs:
   build-android:
     name: Validate source and build Android APK
     runs-on: ubuntu-latest
+    timeout-minutes: 90
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -17,18 +18,36 @@ jobs:
       - name: Unpack Unity source bundle
         shell: bash
         run: |
-          test -f AetherRift_Complete_Unity_Project_v1.3.1.zip || {
-            echo "Missing AetherRift_Complete_Unity_Project_v1.3.1.zip in repository root."
+          set -euo pipefail
+          ARCHIVE="AetherRift_Complete_Unity_Project_v1.3.2.zip"
+          PROJECT="AetherRift_Complete_Unity_Project_v1.3.2"
+          test -s "$ARCHIVE" || {
+            echo "::error::Missing $ARCHIVE in the repository root."
             exit 1
           }
           mkdir -p unity-source
-          unzip -q AetherRift_Complete_Unity_Project_v1.3.1.zip -d unity-source
-          test -f unity-source/AetherRift_Complete_Unity_Project_v1.3.1/ProjectSettings/ProjectVersion.txt
+          unzip -q "$ARCHIVE" -d unity-source
+          test -f "unity-source/$PROJECT/ProjectSettings/ProjectVersion.txt"
+          echo "Unity source archive unpacked."
+
+      - name: Verify required Unity secrets
+        shell: bash
+        env:
+          UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
+          UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
+          UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
+        run: |
+          set -euo pipefail
+          test -n "$UNITY_LICENSE" || { echo "::error::Missing GitHub Actions secret UNITY_LICENSE."; exit 1; }
+          test -n "$UNITY_EMAIL" || { echo "::error::Missing GitHub Actions secret UNITY_EMAIL."; exit 1; }
+          test -n "$UNITY_PASSWORD" || { echo "::error::Missing GitHub Actions secret UNITY_PASSWORD."; exit 1; }
+          echo "Required secret names are present; values are not printed."
 
       - name: Run static and deterministic source checks
         shell: bash
         run: |
-          cd unity-source/AetherRift_Complete_Unity_Project_v1.3.1
+          set -euo pipefail
+          cd unity-source/AetherRift_Complete_Unity_Project_v1.3.2
           python3 -m py_compile Tools/*.py
           python3 Tools/verify_v1_3_1_ci.py
           python3 Tools/validate_source.py
@@ -43,8 +62,10 @@ jobs:
         uses: game-ci/unity-builder@v4
         env:
           UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
+          UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
+          UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
         with:
-          projectPath: unity-source/AetherRift_Complete_Unity_Project_v1.3.1
+          projectPath: unity-source/AetherRift_Complete_Unity_Project_v1.3.2
           unityVersion: auto
           targetPlatform: Android
           buildMethod: AetherRiftEditor.AetherRiftBuildPipeline.BuildAndroidApkBatch
@@ -52,11 +73,19 @@ jobs:
           buildName: AetherRift-MOBA
           allowDirtyBuild: true
 
+      - name: Verify APK exists
+        shell: bash
+        run: |
+          set -euo pipefail
+          APK="unity-source/AetherRift_Complete_Unity_Project_v1.3.2/Build/Android/AetherRift-MOBA.apk"
+          test -s "$APK"
+          ls -lh "$APK"
+
       - name: Upload APK artifact
         if: success()
         uses: actions/upload-artifact@v4
         with:
           name: AetherRift-Android-APK
-          path: unity-source/AetherRift_Complete_Unity_Project_v1.3.1/Build/Android/AetherRift-MOBA.apk
+          path: unity-source/AetherRift_Complete_Unity_Project_v1.3.2/Build/Android/AetherRift-MOBA.apk
           if-no-files-found: error
           retention-days: 14
