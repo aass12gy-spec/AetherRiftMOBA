@@ -1,14 +1,13 @@
 # Aether Rift MOBA
 
-مشروع MOBA للأندرويد، أوفلاين فردي 5 ضد 5: اللاعب مع أربعة حلفاء AI ضد خمسة خصوم AI.
+مشروع لعبة MOBA للأندرويد، أوفلاين فردي 5 ضد 5: اللاعب مع أربعة حلفاء AI ضد خمسة خصوم AI.
 
-## حالة المستودع الآن
+## الحالة الحالية
 
-المستودع يحتوي على تعليمات المشروع، معايير الجودة، وفحوصات البناء الآلي. **حزمة مصدر Unity الصغيرة نفسها لم تُرفع بعد**؛ يلزم وجود الملف التالي في جذر المستودع:
-
-`AetherRift_Complete_Unity_Project_v1.3.3_sourceonly.zip`
-
-[فتح صفحة رفع حزمة المصدر إلى المستودع](https://github.com/aass12gy-spec/AetherRiftMOBA/upload/main)
+- حزمة المصدر AetherRift_Complete_Unity_Project_v1.3.3_sourceonly.zip موجودة في جذر المستودع.
+- أُضيف Workflow باسم **Prepare Unity Cloud Build Source** لاستخراج مشروع Unity من الحزمة، وإضافة دالة تجهيز المشهد قبل التصدير السحابي.
+- لم يتم تشغيل Unity Editor أو إكمال بناء APK بعد.
+- الفحوصات الساكنة لا تُثبت وحدها أن المشروع يترجم داخل Unity أو يعمل على الهاتف.
 
 ## الأنظمة الموجودة في المصدر البرمجي 1.3.3
 
@@ -20,20 +19,26 @@
 
 ## المطلوب للنسخة الفنية النهائية
 
-نماذج 3D نهائية عالية التفاصيل، مقاطع أنيميشن أصلية لكل بطل، بيئة نهائية، خامات وإضاءة ومؤثرات مكتملة، وتعريب RTL كامل ما زالت مطلوبة. الحزمة لا تحتوي حاليًا FBX أو ANIM أو خامات أو أصوات نهائية؛ المجسمات الحالية بدائل 3D وليست نماذج إنتاج نهائية.
+نماذج 3D نهائية عالية التفاصيل، مقاطع أنيميشن أصلية لكل بطل، بيئة نهائية، خامات وإضاءة ومؤثرات مكتملة، وتعريب RTL كامل ما زالت مطلوبة. الحزمة الحالية لا تحتوي FBX أو ANIM أو خامات أو أصوات نهائية؛ المجسمات الحالية بدائل 3D وليست نماذج إنتاج نهائية.
 
-## تشغيل بناء Android
+## المسار الأساسي لبناء APK من دون كمبيوتر محلي
 
-1. أضف ملف ZIP المذكور أعلاه إلى جذر المستودع.
-2. جهّز أسرار GitHub Actions الثلاثة: `UNITY_LICENSE` و`UNITY_EMAIL` و`UNITY_PASSWORD`، ولا تشاركها في المحادثات.
-3. افتح Actions وشغّل `Android APK Build`.
-4. بعد نجاح البناء، يظهر Artifact باسم `AetherRift-Android-APK`.
+1. افتح تبويب **Actions** في GitHub.
+2. اختر **Prepare Unity Cloud Build Source** ثم **Run workflow** على الفرع main.
+3. بعد نجاحه، سيظهر مجلد المشروع داخل aether_release_133/AetherRift_Complete_Unity_Project_v1.3.3.
+4. افتح Unity Dashboard > Development > Build Automation، واربط المستودع العام، ثم أنشئ هدف Android كما في Docs/UNITY_BUILD_AUTOMATION_MOBILE_AR.md.
+5. استخدم إعداد Debug للتجربة، ولا تضف وسيلة دفع أو بيانات بطاقة. راقب الحصة المجانية قبل بدء أي بناء.
 
-نجاح الفحوصات الساكنة لا يعني أن Unity تم تجميعه أو أن APK تم إنتاجه. يجب تثبيت APK واختباره على Android قبل اعتباره جاهزًا.
+## بديل GitHub Actions
+
+يوجد Workflow اختياري باسم **Android APK Build** باستخدام GameCI، لكنه يحتاج ملف ترخيص Unity UNITY_LICENSE مُنشأ مسبقًا، بالإضافة إلى UNITY_EMAIL وUNITY_PASSWORD في GitHub Secrets. هذا ليس المسار المفضل عندما يكون العمل من الهاتف فقط.
 
 ## التوثيق
 
-- `Docs/QUALITY_AND_ART_ACCEPTANCE_AR.md`: شروط الجرافيك والحركة والجودة.
-- `Docs/GITHUB_ACTIONS_BUILD_AR.md`: إعداد الترخيص والبناء.
-- `Docs/LOCAL_STATIC_VALIDATION_AR.md`: نتائج الفحوصات الساكنة وحدودها.
-- `Docs/BUILD_READINESS_REPORT_AR.md`: نتائج تدقيق الحزمة 1.3.3.
+- Docs/UNITY_BUILD_AUTOMATION_MOBILE_AR.md: بناء سحابي من الهاتف.
+- Docs/GITHUB_ACTIONS_BUILD_AR.md: مسار GameCI البديل.
+- Docs/QUALITY_AND_ART_ACCEPTANCE_AR.md: شروط الجرافيك والحركة والجودة.
+- Docs/LOCAL_STATIC_VALIDATION_AR.md: نتائج الفحوصات الساكنة وحدودها.
+- Docs/BUILD_READINESS_REPORT_AR.md: نتائج تدقيق الحزمة 1.3.3.
+
+**لا يُعتبر APK جاهزًا إلا بعد ظهور ملف APK فعلي من خدمة البناء وتثبيته واختباره على Android.**
