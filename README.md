@@ -10,7 +10,7 @@
 
 إلى جذر المستودع قبل تشغيل Workflow البناء.
 
-[تحميل حزمة مصدر Unity 1.3.1 من المحادثة](https://github.com/aass12gy-spec/AetherRiftMOBA/upload/main)
+[فتح صفحة رفع حزمة مصدر Unity إلى المستودع](https://github.com/aass12gy-spec/AetherRiftMOBA/upload/main)
 
 ## أنظمة اللعب المخططة/الموجودة في المصدر 1.3.1
 
