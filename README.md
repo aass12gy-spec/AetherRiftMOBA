@@ -8,8 +8,6 @@
 
 `AetherRift_Complete_Unity_Project_v1.3.3.zip`
 
-[تحميل حزمة المصدر 1.3.3 من هذه المحادثة](sandbox:/mnt/data/AetherRift_Complete_Unity_Project_v1.3.3.zip)
-
 [فتح صفحة رفع حزمة المصدر إلى المستودع](https://github.com/aass12gy-spec/AetherRiftMOBA/upload/main)
 
 ## الأنظمة الموجودة في المصدر 1.3.3
