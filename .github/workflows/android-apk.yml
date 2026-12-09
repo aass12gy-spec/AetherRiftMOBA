@@ -19,8 +19,8 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          ARCHIVE="AetherRift_Complete_Unity_Project_v1.3.3.zip"
-          PROJECT="AetherRift_Complete_Unity_Project_v1.3.3"
+          ARCHIVE="AetherRift_Complete_Unity_Project_v1.3.3_sourceonly.zip"
+          PROJECT="aether_release_133/AetherRift_Complete_Unity_Project_v1.3.3"
           test -s "$ARCHIVE" || {
             echo "::error::Missing $ARCHIVE in the repository root."
             exit 1
@@ -47,7 +47,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          cd unity-source/AetherRift_Complete_Unity_Project_v1.3.3
+          cd unity-source/aether_release_133/AetherRift_Complete_Unity_Project_v1.3.3
           python3 -m py_compile Tools/*.py
           python3 Tools/verify_v1_3_1_ci.py
           python3 Tools/validate_source.py
