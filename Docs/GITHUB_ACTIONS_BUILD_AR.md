@@ -1,23 +1,37 @@
 # بناء Android عبر GitHub Actions
 
-## المطلوب
-1. ارفع الملف `AetherRift_Complete_Unity_Project_v1.3.1.zip` إلى جذر المستودع.
-2. جهّز Unity Personal license بالطريقة الرسمية في GameCI، ثم أضف محتوى ملف `.ulf` إلى GitHub Actions Secret اسمه `UNITY_LICENSE`. لا تضع الترخيص أو كلمة المرور في الكود أو في محادثة عامة.
-3. من تبويب Actions شغّل `Android APK Build`.
-4. بعد نجاح Unity Build نزّل Artifact باسم `AetherRift-Android-APK`.
+## الحالة الحالية
+ملفات إعداد البناء موجودة في المستودع، لكن حزمة Unity باسم `AetherRift_Complete_Unity_Project_v1.3.2.zip` لم تُرفع بعد. لن يبدأ بناء Unity قبل وجودها في جذر المستودع.
 
-## ما الذي يفعله Workflow
-- يفك ضغط حزمة Unity.
-- يشغّل فحوصات Python البنيوية واختبارات قواعد اللعب الحتمية.
-- يستخدم GameCI وUnity 6000.3 لإنشاء بيانات الأبطال والمشهد في Batch Mode ثم بناء APK ARM64/IL2CPP.
-- يرفع APK كـArtifact عند نجاح البناء فقط.
+## أسرار Unity المطلوبة
+أنشئ الأسرار التالية من:
+`Settings → Secrets and variables → Actions`
 
-## تنبيهات
-- هذا المسار لا ينشئ النماذج الفنية أو الحركات المفقودة.
-- فحوصات Python لا تعادل C# compilation أو Unity Play Mode.
-- يجب تثبيت APK واختباره على Android قبل اعتباره صالحًا للاعتماد.
+- `UNITY_LICENSE`: محتوى ملف ترخيص Unity بصيغة ULF.
+- `UNITY_EMAIL`: البريد المستخدم لحساب Unity.
+- `UNITY_PASSWORD`: كلمة مرور حساب Unity.
 
-## مراجع
-- https://game.ci/docs/github/activation/
-- https://game.ci/docs/github/builder/
-- https://docs.unity.cn/6000.3/Documentation/Manual/android-install-dependencies.html
+لا تكتب القيم في الكود أو في Issues أو في المحادثة. لا تشاركها مع أي شخص.
+
+## الحصول على ملف ULF
+لـ Unity Personal، يمكنك إنشاء ملف الترخيص من Unity Hub ضمن Preferences ثم Licenses. كما أضفت Workflow باسم `Unity Personal License Activation` لطلب ملف التنشيط اليدوي كـArtifact عند الحاجة؛ بعد تنزيل ملف ALF، استخدم بوابة ترخيص Unity لتحويله إلى ULF. اتبع تعليمات GameCI الرسمية المرتبطة أدناه.
+
+## بناء APK
+1. أضف حزمة المصدر إلى جذر المستودع بالاسم المذكور أعلاه.
+2. أضف الأسرار الثلاثة.
+3. افتح تبويب Actions واختر `Android APK Build)، ثم اضغط Run workflow.
+4. انتظر انتهاء Unity build؛ عند النجاح يظهر Artifact باسم `AetherRift-Android-APK`.
+
+## ما الذي يتحقق منه Workflow؟
+- يفك ضغط مشروع Unity 6.3.
+- يشغّل اختبارات Python للبنية وقواعد اللعب والمحاكاة.
+- يشغّل Unity عبر GameCI باستخدام نقطة الدخول `AetherRiftEditor.AetherRiftBuildPipeline.BuildAndroidApkBatch`.
+- يطلب Android APK بدل AAB، ويتأكد أن الملف موجود وغير فارغ قبل رفعه كـArtifact.
+
+## حدود مهمة
+الفحوصات الساكنة لا تعادل تجميع C# داخل Unity أو Play Mode. كما أن مسار البناء لا ينشئ نماذج 3D نهائية ولا مقاطع حركة أصلية مفقودة. يجب تثبيت الناتج على هاتف Android وإجراء اختبار أداء وحرارة وذاكرة ولمس قبل اعتباره إصدارًا جاهزًا.
+
+## مراجع رسمية
+- GameCI activation: https://game.ci/docs/github/activation/
+- GameCI builder: https://game.ci/docs/github/builder/
+- Unity Android dependencies: https://docs.unity.com/en-us/engine/6000.3/manual/platform-specific/android/getting-started/sdksetup/install-dependencies
