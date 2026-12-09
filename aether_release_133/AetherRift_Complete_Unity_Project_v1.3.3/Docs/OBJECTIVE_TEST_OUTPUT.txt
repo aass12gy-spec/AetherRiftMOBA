@@ -1,0 +1,33 @@
+AETHER RIFT MOBA v1.1.0 — OBJECTIVE TEST MATRIX
+Static source integration checks + deterministic rule simulation only.
+
+PASS: phase threshold 1.00 selects phase 1
+PASS: phase threshold 0.66 selects phase 1
+PASS: phase threshold 0.65 selects phase 2
+PASS: phase threshold 0.31 selects phase 2
+PASS: phase threshold 0.30 selects phase 3
+PASS: phase threshold 0.00 selects phase 3
+PASS: phase progression is monotonic at 0.80 health
+PASS: phase progression is monotonic at 0.60 health
+PASS: phase progression is monotonic at 0.28 health
+PASS: phase progression is monotonic at 0.55 health
+PASS: attack telegraph stores a fixed ground point at windup start
+PASS: phase-two cleave resolves at the warned point so movement can evade it
+PASS: phase-three shockwave resolves around the guardian
+PASS: all boss attacks have a telegraph delay before damage
+PASS: multi-collider units are deduplicated before area damage
+PASS: boss scans include trigger colliders using a reusable non-allocating buffer
+PASS: damage contribution can overtake a previously higher threat target
+PASS: threat decays over time
+PASS: leash reset clears target pressure and restores full objective health
+PASS: five allied heroes receive 900 total team gold
+PASS: five allied heroes receive 1100 total team experience
+PASS: objective reward is distributed to team heroes rather than only the last hitter
+PASS: guardian uses a 95-second cycle and temporary spawn protection by default
+PASS: guardian returns at its home location with full health
+PASS: neutral guardian is not destroyed on defeat, allowing its lifecycle to respawn it
+PASS: objective HUD subscribes to live health and defeat events
+PASS: objective HUD displays a health bar and respawn countdown
+PASS: match bootstrap attaches the objective HUD to the player
+
+RESULT: PASS — 28 objective checks; not Unity Play Mode.

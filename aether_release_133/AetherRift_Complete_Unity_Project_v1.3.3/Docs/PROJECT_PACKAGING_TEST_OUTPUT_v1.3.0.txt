@@ -1,0 +1,7 @@
+AETHER RIFT 1.3.0 PROJECT CHECKS
+PASS: all 11 full-project and delivery files exist.
+PASS: package manifest JSON is valid and uses Unity 6000.3-compatible pinned package versions.
+PASS: project version targets Unity 6.3 LTS family (6000.3).
+PASS: automatic scene setup and Android ARM64/IL2CPP BuildPlayer path are wired.
+PASS: Arabic start guide describes opening the Unity project, preparing the match, and building APK.
+RESULT: PASS — 5 passed, 0 failed.

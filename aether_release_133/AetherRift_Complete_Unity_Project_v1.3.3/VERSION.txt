@@ -1,0 +1,6 @@
+Aether Rift MOBA
+Source project version: 1.3.3
+Unity editor: 6000.3.0f1
+Patch: align static validator with the verified batch-safe catalog and scene entry points; refresh release audit.
+Art status: final hero/environment FBX/mesh assets, textures and authored animation clips are still outstanding.
+APK status: not built; Unity Editor, Android Build Support and license are not available in this workspace.

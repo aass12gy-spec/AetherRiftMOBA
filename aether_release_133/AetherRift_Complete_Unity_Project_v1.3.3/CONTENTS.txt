@@ -1,0 +1,14 @@
+Aether Rift MOBA — Full Unity Project 1.3.2
+
+This archive is organized as a Unity 6.3 project root:
+- Assets/AetherRift/Scripts: offline 5v5 runtime, AI teams, 10 hero definitions, abilities, progression, combat, respawn, economy, objective boss, Canvas HUD, input and VFX.
+- Assets/AetherRift/Editor: arena and match scene factories, hero catalog generation, Humanoid FBX intake, Animator generation, complete project preparation and Android APK build pipeline.
+- Assets/AetherRift/Characters/Incoming: licensed FBX drop folder (currently contains instructions only; no final character FBX assets bundled).
+- Packages/manifest.json: pinned Unity 6000.3-compatible package dependencies.
+- ProjectSettings: Unity version and build settings seed.
+- Docs: Arabic setup, asset license notes, research, system guides, test outputs, change history and project delivery instructions.
+- Tools: static source validator and deterministic gameplay/project packaging checks.
+
+Open this folder directly in Unity Hub using Add Project from Disk. Run Aether Rift > 00 - PREPARE COMPLETE PROJECT in the Editor to generate hero data and the 5v5 scene. Build APK with Aether Rift > 06 - BUILD ANDROID APK after installing Android Build Support.
+
+This archive is NOT an APK. Unity Editor and Android SDK/NDK were not installed in the packaging environment, so no Unity compilation, Play Mode or Android package build is claimed.

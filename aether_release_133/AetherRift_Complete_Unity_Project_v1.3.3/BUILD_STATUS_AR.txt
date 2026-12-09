@@ -1,0 +1,28 @@
+AETHER RIFT MOBA — DELIVERY STATUS 1.3.3
+
+INCLUDED IN THIS SOURCE ARCHIVE
+- Unity 6.3 project structure (Assets / Packages / ProjectSettings).
+- Offline 5v5 game systems, 10 hero definitions, 40 active abilities and 10 passives.
+- Three-lane procedural 3D blockout, towers, bases, minion waves, neutral guardian, shop, talents and mobile HUD source.
+- Temporary primitive-based 3D hero proxies, an Animator bridge, FBX/Animator import pipeline and initial magical VFX framework.
+- Batch-safe project/catalog/scene generation and Android ARM64 + IL2CPP APK build entry point.
+
+CHECKS EXECUTED IN THIS WORKSPACE
+- Python syntax compilation for all Tools/*.py: PASS.
+- CI bootstrap checks: 6/6 PASS.
+- C# source structural checks: 46 source files passed bracket/preprocessor checks; no duplicate types detected.
+- Hero rules deterministic tests: 3 PASS.
+- Combat checks: 11 PASS.
+- Objective/boss checks: 28 PASS.
+- Animation/VFX source integration checks: 19 PASS.
+- Project packaging checks: 5/5 PASS.
+- Bash build-script syntax: PASS.
+- ZIP integrity and SHA-256 generation: PASS.
+
+NOT COMPLETE / NOT VERIFIED
+- No production-quality licensed hero FBX models or authored animation clips are included.
+- No final PBR materials/textures, animation controllers/clips, sound assets or finished environment art are included.
+- Unity C# compilation, scene opening, Play Mode, Android APK build, device installation and FPS/thermal testing have not been performed.
+- APK build requires Unity Editor 6000.3, Android Build Support + SDK/NDK + OpenJDK and a valid Unity license.
+
+This archive is a Unity source project and procedural blockout, not an art-complete game or ready-to-install APK.

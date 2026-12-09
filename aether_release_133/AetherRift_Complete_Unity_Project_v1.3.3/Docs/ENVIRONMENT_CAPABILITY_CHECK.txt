@@ -1,0 +1,6 @@
+Unity Editor: not found in PATH.
+C# compiler (dotnet/csc/mcs): not found in PATH.
+Gradle: not found in PATH.
+Android SDK environment: ANDROID_HOME not configured.
+Java: /usr/bin/java (OpenJDK 21) available; alone this is insufficient for Unity Android builds.
+Conclusion: APK build is unavailable in this execution environment.

@@ -1,0 +1,24 @@
+AETHER RIFT MOBA v1.2.0 — PRESENTATION TEST MATRIX
+Static source integration + deterministic math only.
+
+PASS: Animator parameters are cached on bind instead of rescanned for every action.
+PASS: three-step combo triggers and reset window exist.
+PASS: unit basic attacks request the combo animation rather than a single fixed trigger.
+PASS: combo parameter resets to the first attack when a model lacks a later combo clip.
+PASS: import pipeline creates an idle/walk/run locomotion blend tree.
+PASS: action states return to locomotion and cover combo, cast, ultimate and respawn triggers.
+PASS: clip matching normalizes separators and prefers exact clip names before partial matches.
+PASS: ability resolver launches a travel effect and defers gameplay impact.
+PASS: impact damage is applied after the cast delay and still uses typed arcane damage.
+PASS: restoration abilities remain team-filtered at impact time.
+PASS: ability assets expose per-cast travel effect toggle, visual scale and wind-up duration.
+PASS: projectile effects use a bounded object pool.
+PASS: projectile trail uses one shared material and property-block tinting.
+PASS: projectile path eases toward the target with a small arc.
+PASS: ability controller no longer spawns custom impact prefabs before their impact moment.
+PASS: combo sequence cycles 1/2/3 and resets after inactivity.
+PASS: projectile starts at the cast origin.
+PASS: projectile follows the configured mid-flight arc.
+PASS: projectile reaches the selected impact point.
+
+RESULT: PASS — 19 passed, 0 failed.
