@@ -1,36 +1,33 @@
-# بناء Android عبر GitHub Actions
+# بناء Android عبر GitHub Actions باستخدام GameCI (مسار بديل)
 
-## الحالة الحالية
-ملفات إعداد البناء موجودة في المستودع، لكن يجب رفع حزمة Unity المصدرية المسماة `AetherRift_Complete_Unity_Project_v1.3.3_sourceonly.zip` إلى جذر المستودع قبل تشغيل البناء.
+هذا المسار ليس المسار المفضل عند العمل من الهاتف فقط؛ فهو يحتاج ملف ترخيص Unity بصيغة ULF مُنشأ من Unity Hub على جهاز يدعم تشغيل Unity Hub.
 
-## أسرار Unity المطلوبة
-أنشئ الأسرار التالية من Settings → Secrets and variables → Actions:
+## المتطلبات
 
-- `UNITY_LICENSE`: محتوى ملف ترخيص Unity بصيغة ULF.
-- `UNITY_EMAIL`: البريد المرتبط بحساب Unity.
-- `UNITY_PASSWORD`: كلمة مرور حساب Unity.
+أضف أسرار GitHub Actions الثلاثة التالية فقط بعد توفر ملف الترخيص من مصدر موثوق:
+- UNITY_LICENSE: محتوى ملف ULF.
+- UNITY_EMAIL: البريد المرتبط بحساب Unity.
+- UNITY_PASSWORD: كلمة مرور حساب Unity.
 
-لا تكتب القيم في الكود أو Issues أو المحادثة.
+لا تضع هذه القيم في ملفات المستودع أو Issues أو المحادثة، ولا تشارك كلمة المرور مع أي شخص.
 
-## بناء APK
-1. ارفع حزمة المصدر الصغيرة 1.3.3 إلى جذر المستودع.
-2. أضف الأسرار الثلاثة.
-3. افتح Actions ثم شغّل `Android APK Build`.
-4. بعد نجاح Unity Build يظهر Artifact باسم `AetherRift-Android-APK`.
+## تشغيل البناء
 
-## ما يفعله Workflow
-- يفك ضغط حزمة المصدر الصغيرة Unity 1.3.3.
-- يشغّل الفحوصات البنيوية والمحاكاة الحتمية.
-- يشغّل Unity 6000.3 عبر GameCI باستخدام نقطة الدخول `AetherRiftEditor.AetherRiftBuildPipeline.BuildAndroidApkBatch`.
-- يبني Android APK بمعمارية ARM64 وIL2CPP ويتأكد من وجود الملف قبل رفعه.
+1. تأكد من وجود أرشيف المصدر في جذر المستودع.
+2. افتح Actions.
+3. شغّل Optional GameCI Android APK Build.
+4. يجب أن ينتهي تشغيل Unity Build بنجاح قبل أن يظهر Artifact باسم AetherRift-Android-APK.
 
-## حدود مهمة
-الفحوصات الساكنة لا تعادل C# compilation أو Unity Play Mode. كما أن المصدر الحالي لا يتضمن نماذج 3D نهائية ولا مقاطع حركة أصلية. يجب تثبيت APK واختباره على هاتف Android قبل اعتباره إصدارًا جاهزًا.
+## حدود هذا المسار
 
-## متطلبات Android
-Unity يتطلب Android Build Support وAndroid SDK وNDK وOpenJDK لبناء تطبيق Android.
+- هذا المسار يستعمل GameCI مع Unity 6000.3 ويحتاج ترخيصًا صالحًا في الأسرار.
+- الفحوصات الساكنة لا تعادل تجميع C# داخل Unity أو اختبار Play Mode.
+- يجب تنزيل APK وتثبيته وتجربة مباراة فعلية على Android.
+- لا تستخدم Workflow القديم لإنشاء ملف .alf من أجل تفعيل Personal؛ وثائق GameCI الحديثة توضح أن التفعيل الشخصي يعتمد على ملف ترخيص تم إنشاؤه من Unity Hub.
 
-## مراجع رسمية
-- GameCI Activation: https://game.ci/docs/github/activation/
-- GameCI Builder: https://game.ci/docs/github/builder/
-- Unity Android dependencies: https://docs.unity.cn/6000.3/Documentation/Manual/android-install-dependencies.html
+## المسار الموصى به للهاتف فقط
+
+استخدم Unity Build Automation كما هو موضح في:
+Docs/UNITY_BUILD_AUTOMATION_MOBILE_AR.md
+
+المسار السحابي يستخدم خوادم Unity ولا يتطلب تثبيت Unity Editor أو Android SDK/NDK محليًا على الهاتف. راقب الحصة المجانية ولا تضف وسيلة دفع أو بطاقة من أجل الاختبار.
