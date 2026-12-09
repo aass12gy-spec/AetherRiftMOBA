@@ -9,63 +9,80 @@ permissions:
 jobs:
   prepare:
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     steps:
-      - name: Checkout
+      - name: Checkout repository
         uses: actions/checkout@v4
         with:
           fetch-depth: 0
 
-      - name: Extract Unity project and add cloud build hook
+      - name: Extract Unity source project
         shell: bash
         run: |
           set -euo pipefail
           ARCHIVE="AetherRift_Complete_Unity_Project_v1.3.3_sourceonly.zip"
           PROJECT="aether_release_133/AetherRift_Complete_Unity_Project_v1.3.3"
-          PIPELINE="$PROJECT/Assets/AetherRift/Editor/AetherRiftBuildPipeline.cs"
-          HOOK="$PROJECT/Assets/AetherRift/Editor/AetherRiftCloudBuildHooks.cs"
-
           test -s "$ARCHIVE"
           unzip -q -o "$ARCHIVE" -d .
           test -s "$PROJECT/ProjectSettings/ProjectVersion.txt"
           grep -q "m_EditorVersion: 6000.3.0f1" "$PROJECT/ProjectSettings/ProjectVersion.txt"
+          test -s "$PROJECT/Packages/manifest.json"
+          echo "Unity 6.3 source tree extracted."
 
+      - name: Add Unity Build Automation pre-export hook
+        shell: bash
+        run: |
+          set -euo pipefail
           python3 - <<'PY'
           from pathlib import Path
-          pipeline = Path("aether_release_133/AetherRift_Complete_Unity_Project_v1.3.3/Assets/AetherRift/Editor/AetherRiftBuildPipeline.cs")
+
+          root = Path("aether_release_133/AetherRift_Complete_Unity_Project_v1.3.3")
+          pipeline = root / "Assets/AetherRift/Editor/AetherRiftBuildPipeline.cs"
           source = pipeline.read_text(encoding="utf-8")
+
           marker = "public static void PrepareProjectForCloudBuild()"
           if marker not in source:
               anchor = '        [MenuItem("Aether Rift/00 - PREPARE COMPLETE PROJECT", priority = 0)]'
+              if anchor not in source:
+                  raise SystemExit("Could not find the project preparation method insertion point.")
               wrapper = (
-                  "        // Entry point used by Unity Build Automation before the Android export.\n"
+                  "        // Called by Unity Build Automation immediately before player export.\n"
                   "        public static void PrepareProjectForCloudBuild()\n"
                   "        {\n"
                   "            PrepareCompleteProjectCore();\n"
                   "        }\n\n"
               )
-              if anchor not in source:
-                  raise SystemExit("Could not find the project preparation insertion point.")
               source = source.replace(anchor, wrapper + anchor, 1)
               pipeline.write_text(source, encoding="utf-8")
 
-          hook = Path("aether_release_133/AetherRift_Complete_Unity_Project_v1.3.3/Assets/AetherRift/Editor/AetherRiftCloudBuildHooks.cs")
+          editor_folder = root / "Assets/Editor"
+          editor_folder.mkdir(parents=True, exist_ok=True)
+          hook = editor_folder / "AetherRiftCloudBuildHooks.cs"
           hook.write_text(
-              "using UnityEngine;\n\n"
-              "/// <summary>Pre-export hook for Unity Build Automation.</summary>\n"
+              "#if UNITY_EDITOR && UNITY_CLOUD_BUILD\n"
+              "/// <summary>Creates the playable match scene before a Unity Build Automation export.</summary>\n"
               "public static class AetherRiftCloudBuildHooks\n"
               "{\n"
               "    public static void PreExport()\n"
               "    {\n"
               "        AetherRiftEditor.AetherRiftBuildPipeline.PrepareProjectForCloudBuild();\n"
-              "        Debug.Log(\"Aether Rift: generated the offline 5v5 scene and Android settings for cloud build.\");\n"
+              "        UnityEngine.Debug.Log(\"Aether Rift: generated the offline 5v5 scene and Android player settings.\");\n"
               "    }\n"
-              "}\n",
+              "}\n"
+              "#endif\n",
               encoding="utf-8"
           )
-          print("Unity project structure and UBA PreExport hook are ready.")
+
+          # The earlier draft hook was outside Assets/Editor and was not guarded
+          # by UNITY_CLOUD_BUILD. Remove it so UBA has exactly one supported hook.
+          old_hook = root / "Assets/AetherRift/Editor/AetherRiftCloudBuildHooks.cs"
+          if old_hook.exists():
+              old_hook.unlink()
+
+          print("UBA hook created at Assets/Editor/AetherRiftCloudBuildHooks.cs")
           PY
 
-      - name: Verify source folder
+      - name: Validate source layout and hook
         shell: bash
         run: |
           set -euo pipefail
@@ -73,11 +90,13 @@ jobs:
           test -d "$PROJECT/Assets"
           test -d "$PROJECT/Packages"
           test -d "$PROJECT/ProjectSettings"
-          test -s "$PROJECT/Assets/AetherRift/Editor/AetherRiftCloudBuildHooks.cs"
-          find "$PROJECT/Assets" -type f -name '*.cs' | sort
-          echo "Unity project source is ready for Unity Build Automation."
+          test -s "$PROJECT/Assets/Editor/AetherRiftCloudBuildHooks.cs"
+          grep -q "UNITY_CLOUD_BUILD" "$PROJECT/Assets/Editor/AetherRiftCloudBuildHooks.cs"
+          grep -q "PrepareProjectForCloudBuild" "$PROJECT/Assets/AetherRift/Editor/AetherRiftBuildPipeline.cs"
+          echo "Project folder and UBA pre-export hook verified."
+          find "$PROJECT/Assets" -type f -name '*.cs' | wc -l
 
-      - name: Commit extracted Unity project
+      - name: Commit prepared Unity project to main
         shell: bash
         run: |
           set -euo pipefail
@@ -85,8 +104,8 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add aether_release_133
           if git diff --cached --quiet; then
-            echo "No source changes to commit."
+            echo "Prepared source is already committed."
           else
-            git commit -m "Prepare Unity source tree for cloud Android build"
+            git commit -m "Prepare Unity 6.3 source for cloud Android build"
             git push origin HEAD:main
           fi
