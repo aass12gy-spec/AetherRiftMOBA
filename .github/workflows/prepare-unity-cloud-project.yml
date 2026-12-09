@@ -1,0 +1,92 @@
+name: Prepare Unity Cloud Build Source
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  prepare:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Extract Unity project and add cloud build hook
+        shell: bash
+        run: |
+          set -euo pipefail
+          ARCHIVE="AetherRift_Complete_Unity_Project_v1.3.3_sourceonly.zip"
+          PROJECT="aether_release_133/AetherRift_Complete_Unity_Project_v1.3.3"
+          PIPELINE="$PROJECT/Assets/AetherRift/Editor/AetherRiftBuildPipeline.cs"
+          HOOK="$PROJECT/Assets/AetherRift/Editor/AetherRiftCloudBuildHooks.cs"
+
+          test -s "$ARCHIVE"
+          unzip -q -o "$ARCHIVE" -d .
+          test -s "$PROJECT/ProjectSettings/ProjectVersion.txt"
+          grep -q "m_EditorVersion: 6000.3.0f1" "$PROJECT/ProjectSettings/ProjectVersion.txt"
+
+          python3 - <<'PY'
+          from pathlib import Path
+          pipeline = Path("aether_release_133/AetherRift_Complete_Unity_Project_v1.3.3/Assets/AetherRift/Editor/AetherRiftBuildPipeline.cs")
+          source = pipeline.read_text(encoding="utf-8")
+          marker = "public static void PrepareProjectForCloudBuild()"
+          if marker not in source:
+              anchor = '        [MenuItem("Aether Rift/00 - PREPARE COMPLETE PROJECT", priority = 0)]'
+              wrapper = (
+                  "        // Entry point used by Unity Build Automation before the Android export.\n"
+                  "        public static void PrepareProjectForCloudBuild()\n"
+                  "        {\n"
+                  "            PrepareCompleteProjectCore();\n"
+                  "        }\n\n"
+              )
+              if anchor not in source:
+                  raise SystemExit("Could not find the project preparation insertion point.")
+              source = source.replace(anchor, wrapper + anchor, 1)
+              pipeline.write_text(source, encoding="utf-8")
+
+          hook = Path("aether_release_133/AetherRift_Complete_Unity_Project_v1.3.3/Assets/AetherRift/Editor/AetherRiftCloudBuildHooks.cs")
+          hook.write_text(
+              "using UnityEngine;\n\n"
+              "/// <summary>Pre-export hook for Unity Build Automation.</summary>\n"
+              "public static class AetherRiftCloudBuildHooks\n"
+              "{\n"
+              "    public static void PreExport()\n"
+              "    {\n"
+              "        AetherRiftEditor.AetherRiftBuildPipeline.PrepareProjectForCloudBuild();\n"
+              "        Debug.Log(\"Aether Rift: generated the offline 5v5 scene and Android settings for cloud build.\");\n"
+              "    }\n"
+              "}\n",
+              encoding="utf-8"
+          )
+          print("Unity project structure and UBA PreExport hook are ready.")
+          PY
+
+      - name: Verify source folder
+        shell: bash
+        run: |
+          set -euo pipefail
+          PROJECT="aether_release_133/AetherRift_Complete_Unity_Project_v1.3.3"
+          test -d "$PROJECT/Assets"
+          test -d "$PROJECT/Packages"
+          test -d "$PROJECT/ProjectSettings"
+          test -s "$PROJECT/Assets/AetherRift/Editor/AetherRiftCloudBuildHooks.cs"
+          find "$PROJECT/Assets" -type f -name '*.cs' | sort
+          echo "Unity project source is ready for Unity Build Automation."
+
+      - name: Commit extracted Unity project
+        shell: bash
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add aether_release_133
+          if git diff --cached --quiet; then
+            echo "No source changes to commit."
+          else
+            git commit -m "Prepare Unity source tree for cloud Android build"
+            git push origin HEAD:main
+          fi
