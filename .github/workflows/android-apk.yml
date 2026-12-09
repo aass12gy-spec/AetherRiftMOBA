@@ -1,4 +1,4 @@
-name: Android APK Build
+name: Optional GameCI Android APK Build
 
 on:
   workflow_dispatch:
