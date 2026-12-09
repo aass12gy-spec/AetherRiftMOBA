@@ -1,0 +1,62 @@
+name: Android APK Build
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build-android:
+    name: Validate source and build Android APK
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Unpack Unity source bundle
+        shell: bash
+        run: |
+          test -f AetherRift_Complete_Unity_Project_v1.3.1.zip || {
+            echo "Missing AetherRift_Complete_Unity_Project_v1.3.1.zip in repository root."
+            exit 1
+          }
+          mkdir -p unity-source
+          unzip -q AetherRift_Complete_Unity_Project_v1.3.1.zip -d unity-source
+          test -f unity-source/AetherRift_Complete_Unity_Project_v1.3.1/ProjectSettings/ProjectVersion.txt
+
+      - name: Run static and deterministic source checks
+        shell: bash
+        run: |
+          cd unity-source/AetherRift_Complete_Unity_Project_v1.3.1
+          python3 -m py_compile Tools/*.py
+          python3 Tools/verify_v1_3_1_ci.py
+          python3 Tools/validate_source.py
+          python3 Tools/verify_v0_9_rules.py
+          python3 Tools/verify_v1_combat.py
+          python3 Tools/verify_v1_1_objectives.py
+          python3 Tools/verify_v1_2_presentation.py
+          python3 Tools/verify_v1_3_project.py
+          bash -n build_android_unix.sh
+
+      - name: Build Android APK with Unity
+        uses: game-ci/unity-builder@v4
+        env:
+          UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
+        with:
+          projectPath: unity-source/AetherRift_Complete_Unity_Project_v1.3.1
+          unityVersion: auto
+          targetPlatform: Android
+          buildMethod: AetherRiftEditor.AetherRiftBuildPipeline.BuildAndroidApkBatch
+          androidExportType: androidPackage
+          buildName: AetherRift-MOBA
+          allowDirtyBuild: true
+
+      - name: Upload APK artifact
+        if: success()
+        uses: actions/upload-artifact@v4
+        with:
+          name: AetherRift-Android-APK
+          path: unity-source/AetherRift_Complete_Unity_Project_v1.3.1/Build/Android/AetherRift-MOBA.apk
+          if-no-files-found: error
+          retention-days: 14
