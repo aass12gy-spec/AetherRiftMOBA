@@ -1,7 +1,7 @@
 # بناء Android عبر GitHub Actions
 
 ## الحالة الحالية
-ملفات إعداد البناء موجودة في المستودع، لكن يجب رفع حزمة Unity المسماة `AetherRift_Complete_Unity_Project_v1.3.3.zip` إلى جذر المستودع قبل تشغيل البناء.
+ملفات إعداد البناء موجودة في المستودع، لكن يجب رفع حزمة Unity المصدرية المسماة `AetherRift_Complete_Unity_Project_v1.3.3_sourceonly.zip` إلى جذر المستودع قبل تشغيل البناء.
 
 ## أسرار Unity المطلوبة
 أنشئ الأسرار التالية من Settings → Secrets and variables → Actions:
@@ -13,13 +13,13 @@
 لا تكتب القيم في الكود أو Issues أو المحادثة.
 
 ## بناء APK
-1. ارفع حزمة المصدر 1.3.3 إلى جذر المستودع.
+1. ارفع حزمة المصدر الصغيرة 1.3.3 إلى جذر المستودع.
 2. أضف الأسرار الثلاثة.
 3. افتح Actions ثم شغّل `Android APK Build`.
 4. بعد نجاح Unity Build يظهر Artifact باسم `AetherRift-Android-APK`.
 
 ## ما يفعله Workflow
-- يفك ضغط حزمة Unity 1.3.3.
+- يفك ضغط حزمة المصدر الصغيرة Unity 1.3.3.
 - يشغّل الفحوصات البنيوية والمحاكاة الحتمية.
 - يشغّل Unity 6000.3 عبر GameCI باستخدام نقطة الدخول `AetherRiftEditor.AetherRiftBuildPipeline.BuildAndroidApkBatch`.
 - يبني Android APK بمعمارية ARM64 وIL2CPP ويتأكد من وجود الملف قبل رفعه.
