@@ -2,6 +2,12 @@ name: Prepare Unity Cloud Build Source
 
 on:
   workflow_dispatch:
+  push:
+    branches:
+      - main
+    paths:
+      - AetherRift_Complete_Unity_Project_v1.3.3_sourceonly.zip
+      - .github/workflows/prepare-unity-cloud-project.yml
 
 permissions:
   contents: write
