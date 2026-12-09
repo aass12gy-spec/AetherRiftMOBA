@@ -19,8 +19,8 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          ARCHIVE="AetherRift_Complete_Unity_Project_v1.3.2.zip"
-          PROJECT="AetherRift_Complete_Unity_Project_v1.3.2"
+          ARCHIVE="AetherRift_Complete_Unity_Project_v1.3.3.zip"
+          PROJECT="AetherRift_Complete_Unity_Project_v1.3.3"
           test -s "$ARCHIVE" || {
             echo "::error::Missing $ARCHIVE in the repository root."
             exit 1
@@ -47,7 +47,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          cd unity-source/AetherRift_Complete_Unity_Project_v1.3.2
+          cd unity-source/AetherRift_Complete_Unity_Project_v1.3.3
           python3 -m py_compile Tools/*.py
           python3 Tools/verify_v1_3_1_ci.py
           python3 Tools/validate_source.py
@@ -65,7 +65,7 @@ jobs:
           UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
           UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
         with:
-          projectPath: unity-source/AetherRift_Complete_Unity_Project_v1.3.2
+          projectPath: unity-source/AetherRift_Complete_Unity_Project_v1.3.3
           unityVersion: auto
           targetPlatform: Android
           buildMethod: AetherRiftEditor.AetherRiftBuildPipeline.BuildAndroidApkBatch
@@ -77,7 +77,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          APK="unity-source/AetherRift_Complete_Unity_Project_v1.3.2/Build/Android/AetherRift-MOBA.apk"
+          APK="unity-source/AetherRift_Complete_Unity_Project_v1.3.3/Build/Android/AetherRift-MOBA.apk"
           test -s "$APK"
           ls -lh "$APK"
 
@@ -86,6 +86,6 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: AetherRift-Android-APK
-          path: unity-source/AetherRift_Complete_Unity_Project_v1.3.2/Build/Android/AetherRift-MOBA.apk
+          path: unity-source/AetherRift_Complete_Unity_Project_v1.3.3/Build/Android/AetherRift-MOBA.apk
           if-no-files-found: error
           retention-days: 14
